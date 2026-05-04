@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fireworks</title>
+<link rel="stylesheet" href="https://use.typekit.net/vaj3eii.css">
+<link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%238acfeb'/%3E%3C/svg%3E"><!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  COMBINING CSS... STYLE                                  ║
+  ╚══════════════════════════════════════════════════════════╝-->
+    <style>
+    /*─────────────────────────────────────────────────────────
+    GLOBAL VARIABLES */
+      :root {
+        /*--off-black: #0b0b01;*/
+        --off-white: #fcfee0;
+        --light-brown: #5a402f;
+        
+        --dark-purple: #504f99;
+        --light-purple: #8e8fd8;
+        --orange: #fb7d51;
+
+        --yellow: #f5f081;
+        --blue: #8acfeb;
+
+        --font-Elza: "elza-narrow", sans-serif;
+        --font-inter: 'inter', sans-serif;}
+        html, body{
+            margin: 0;
+            height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;   /* vertical center */
+            align-items: center;       /* horizontal center */
+
+            font-family: "elza-narrow", sans-serif;
+            text-align: center;}
+            
+
+        /* FIX CENTERING */
+        canvas{
+            display: block;}
+    </style>
+</head>
+
+
+    <body style="background-color:snow;"> 
+    <!--<h1>Fireworks</h1>
+    <p>Drag and draw to leave a trail of fireworks!</p>-->
+
+    <canvas id="canvas"></canvas>
+    <!--<p>Assignment 4: Interactive Art</p>-->
+
+
+
+
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  LAYER 1: PROJ DESCRIPTION COLUMN (JAVASCRIPT)           ║
+  ╚══════════════════════════════════════════════════════════╝-->
+    <script>
+        //GLOBAL VARIABLE DECLARATIONS---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    //for canvas 
+        var canvas;
+        var ctx;
+        var w = 600;
+        var h = 500;
+    //for c1
+        var c1 = {
+            x: w/3, 
+            y: h/2, 
+            r: 10,
+            c: 320, 
+            a: 0.5, 
+            change: {x:randn(10), y:randn(10), r:0, c:0, a:0}
+        }
+    //for r1
+        var r1 = {
+            x: w/2,
+            y: h/2,
+            w: 20, 
+            h: 20, 
+            c: 20, 
+            a: 0.5, 
+            random: 0, 
+            change: {x:randn(10), y:randn(10), w:0, h:0, c:0, a:0} 
+        }
+        //var allRects = [];
+    //for r2 (button)
+        var r2 = {
+            x: w-40,
+            y: 25,
+            w: 80, 
+            h: 50, 
+            c: 180, 
+            a: 0.5, 
+            random: 0, 
+            change: {x:0, y:0, w:0, h:0, c:0, a:0} 
+        }
+    //for r3 (control bar)
+        var r3 = {
+            x: w/2,
+            y: 25,
+            w: w, 
+            h: 50, 
+            c: 180, 
+            a: 0.5, 
+            random: 0, 
+            change: {x:0, y:0, w:0, h:0, c:0, a:0} 
+        }
+    //r4 (screenshot button)
+        var r4 = {
+            x: w - 135,
+            y: 25,
+            w: 110,
+            h: 50,
+            c: 180,
+            a: 0.5,
+            change: {x:0, y:0, w:0, h:0, c:0, a:0}
+        };
+    //for t1
+        var t1 = {
+            x: w/4,
+            y: h/2,
+            w: 20,
+            h: 20, 
+            c: 80, 
+            a: 0.5, 
+            random: 0, 
+            change: {x:randn(10), y:randn(10), w:0, h:0, c:0, a:0} 
+        }
+
+    //for interaction
+        var state = {
+            mousedown: false,
+            pause: false, 
+            mode: true,
+        };
+    
+    //for release
+        var release= false;
+    
+    //for all shapes
+        var allShapes = [];
+        var shapeIndex = 0;
+
+    //message
+        var errorMessage = false;
+        var startMessage = true;
+
+        var saveFeedback = {
+            active: false,
+            timer: 0,
+            duration: 30 // frames (~0.5 sec at 60fps)
+        };
+        var saveColor;
+            if (state.mode) {
+                saveColor = "#f5f081"; // day (yellow)
+            } else {
+                saveColor = "#8e8fd8"; // night (purple)
+            }
+
+        var savePressed = {
+            active: false,
+            timer: 0,
+            duration: 10
+        };
+        var mouse = {
+            x: 0,
+            y: 0
+        };
+
+
+    
+
+// CODE EXECUTION, almost like the table of contents for functions---------------------------------------------------------------------------------------------------------------------------------------
+    setUpCanvas();
+    animationLoop();
+    updateFavicon();
+
+    //for interaction 
+        document.getElementById("canvas").onmousedown = mousedown;
+        document.getElementById("canvas").onmouseup = mouseup;
+        document.getElementById("canvas").onmousemove = mousemove;
+        document.onkeydown = keydown; 
+        document.getElementById("canvas").onclick = click;
+
+        
+    //circle(c1);
+    //rect(r1);
+    //rect2(r2);
+    //triangle(t1);
+
+
+//FUNCTION DECLARATION-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+    //animation loop
+        function animationLoop(){
+            clear();
+
+                
+
+            //draw always!!
+            for(var i=0; i<allShapes.length; i++){
+                if(allShapes[i].type =="rect"){
+                    rect(allShapes[i]);
+                }else if(allShapes[i].type == "circle"){
+                    circle(allShapes[i]);
+                }else{
+                    triangle(allShapes[i]);
+                }
+            }
+
+            rect3(r3);
+
+            //write text
+                text("release (R)     pause (P)     clear (E)", 20, 31);
+
+                if(startMessage){        
+                    //bigText("custom firework creator", 230, 310) 
+                    bigText("click & drag to", 20, 420);
+                    bigText("create fireworks (^_-)", 20, 460);
+
+                }
+
+
+                if(errorMessage){        
+                    text("A firework can only appear", 230, 310) 
+                    text("once a trail begins...", 250, 330);
+                }
+                
+                //DAY/NIGHT BUTTON
+                    let hover2 = isHovering(r2);
+
+                    let textSize2 = hover2 ? 15 : 14;
+                    let bold2 = hover2;
+                    let italic2 = hover2;
+
+                    if(state.mode){     
+                        rect2(r2, "#8acfeb");
+                        text("day", r2.x - 10, r2.y + 5, textSize2, bold2, italic2); 
+                    }else{
+                        rect2(r2, "#fb7d51");
+                        text("night", r2.x - 15, r2.y + 5, textSize2, bold2, italic2);
+                    }
+            //update only if not paused.
+                if(!state.pause){
+                    for(var i=0; i<allShapes.length; i++){
+                        updateProperties_allShapes(allShapes[i]);
+                    }
+                }
+
+            // SAVE BUTTON (final correct version)
+
+                let hover4 = isHovering(r4);
+
+                let textSize4 = hover4 ? 15 : 14;
+                let bold4 = hover4;
+                let italic4 = hover4;
+
+                rect2(r4, "#fcfee0");
+                text("save (png)", r4.x - 27, r4.y + 5, textSize4, bold4, italic4);
+            requestAnimationFrame(animationLoop);
+
+        }
+
+    //MOUSE
+        //mouse move
+            function mousemove(event){
+                mouse.x = event.offsetX;
+                mouse.y = event.offsetY;
+
+                if(state.mousedown){
+                    createShapeAtCursor(event.offsetX, event.offsetY);
+                    startMessage = false;
+                }
+            console.log("mouse move", event.offsetX, event.offsetY);
+            }
+        //mouse up
+            function mouseup(){
+                state.mousedown = false;
+                console.log("mouse up");
+            }
+        //mouse down
+            function mousedown(){
+                state.mousedown = true;
+                errorMessage = false;
+                startMessage = false;
+
+                console.log("mouse down");
+            }
+
+    //COLLISION & CLICK
+        //click
+            function click(event){
+                var cursor = {
+                    x: event.offsetX, 
+                    y: event.offsetY, 
+                    w: 1, 
+                    h: 1
+                }
+                collision_rect(cursor, r2);
+                collision_rect(cursor, r4);
+                console.log("click");
+
+            }
+        //collision rect
+            function collision_rect(o1, o2){
+                if(
+                    o1.x+o1.w/2 > o2.x-o2.w/2 //right o1 > left o2
+                    && o1.x-o1.w/2 < o2.x+o2.w/2 //left o1 < right o2
+                    && o1.y+o1.h/2 > o2.y-o2.h/2 // bottom o1 > top o2
+                    && o1.y-o1.h/2 < o2.y+o2.h/2 // top o1 < bottom o2
+                ){
+                    if (o2 === r2) {
+                        state.mode = !state.mode;
+                        console.log("day/night toggle");
+                            updateFavicon();
+
+                    }
+
+                    if (o2 === r4) {
+                        saveCanvas();
+                        savePressed.active = true;
+                        saveFeedback.active = true;
+                        saveFeedback.timer = 0;
+                        console.log("saved screenshot");
+                    }
+                }
+            }
+
+    //KEYDOWN 
+        function keydown(event){
+            //explode at keydown
+            if(event.key == "r" || event.key == "R"){
+            
+                //If there is no trail yet
+                if(!allShapes.length){
+                    errorMessage = true;
+                    return;
+                }
+
+                var endShape = allShapes[allShapes.length -1];
+                
+                //add 100 shapes at the end to explode
+                for(var i=0; i<100; i++){
+                    //exploding all shapes
+                    var types = ["rect", "circle", "triangle"];
+                    
+                    allShapes.push({
+                        type: types[randi(3)],
+                        x:endShape.x, 
+                        y:endShape.y,
+                        w:rand(50), 
+                        h:rand(50), 
+                        r:rand(50),  
+                        c:rand(360), 
+                        a:0.7, 
+                        age: 0, 
+                        life: 200, 
+                        change:{x:randn(15), y:randn(15), w:0, h:0, c:0, a:0}
+                    })
+                } 
+            console.log("release!");
+
+            //to erase.     
+                }if(event.key == "e" || event.key == "e"){
+                    allShapes = [];
+
+            //to pause/play
+                }if(event.key == "p" || event.key == "p"){
+                    state.pause = !state.pause; 
+                    return;
+                }
+    }
+
+    //create shapes at cursor position
+        function createShapeAtCursor(cursorX, cursorY){
+            var type;
+            //shape types... rotating three shapes
+            if(shapeIndex % 3 ==0){
+                type = "rect";
+            }else if(shapeIndex % 3 ==1){
+                type = "circle";
+            }else{
+                type="triangle";
+            }
+            //new shape object
+            allShapes.push({
+                type: type, 
+                x: cursorX, 
+                y: cursorY, 
+                w: 10, 
+                h: 10, 
+                r: 5, 
+                c: rand(360), 
+                a: 0.7,
+                age: 0, //to make trail dissapear 
+                life: 150,
+                change:{x:0, y:0, w:0, h:0, r:0, c:0, a:0, age:0, life:0}
+            });
+            shapeIndex++;
+        }
+
+    //update allShapes    
+        function updateProperties_allShapes (o){
+            o.x += o.change.x;
+            o.y += o.change.y;
+            o.w += o.change.w;
+            o.h += o.change.h;
+            o.c += o.change.c;
+
+            //trail fade out
+                o.age++;
+                o.a = Math.max(0, 0.6 - (o.age / o.life));
+            
+        }
+    //SHAPES
+        //circle 1
+            function circle(o){
+                ctx.beginPath();
+                ctx.arc(o.x, o.y, o.r, 0, 2*Math.PI);
+
+                ctx.shadowColor = "red";
+                ctx.shadowBlur = 15;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+
+                ctx.strokeStyle = "hsla(0, 100%, 100%, "+o.a+")";
+                ctx.stroke();
+
+                ctx.fillStyle = "hsla("+o.c+", 100%, 80%, "+o.a+")";
+                ctx.fill();
+            }
+        //rectangle 1
+            function rect(o){
+                var x = o.x;
+                var y = o.y;
+                o.x = o.x;
+                o.y = o.y;
+                ctx.beginPath();
+                ctx.moveTo(o.x - o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y + o.h/2);
+                ctx.lineTo(o.x - o.w/2, o.y + o.h/2);
+                ctx.closePath();
+
+                ctx.strokeStyle = "hsla(0, 100%, 100%, "+o.a+")";
+                ctx.stroke();
+            
+                ctx.shadowColor = "yellow";
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+
+                ctx.fillStyle = "hsla("+o.c+", 100%, 70%, "+o.a+")";
+                ctx.fill();
+                
+                o.x = x;
+                o.y = y;
+            }
+        //triangle 1
+            function triangle(o){
+                var x = o.x;
+                var y = o.y;
+                o.x = o.x;
+                o.y = o.y;
+                ctx.beginPath();
+                ctx.moveTo(o.x, o.y - o.h/2);
+                ctx.lineTo(o.x - o.w/2, o.y + o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y + o.h/2);
+                ctx.closePath();
+
+                ctx.strokeStyle = "hsla(0, 100%, 100%, "+o.a+")";
+                ctx.stroke();
+            
+                ctx.shadowColor = "green";
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+
+                ctx.fillStyle = "hsla("+o.c+", 100%, 50%, "+o.a+")";
+                ctx.fill();
+                
+                o.x = x;
+                o.y = y;
+            }
+        //rectangle 2
+            function rect2(o, color){
+                var x = o.x;
+                var y = o.y;
+                o.x = o.x;
+                o.y = o.y;
+                ctx.beginPath();
+                ctx.moveTo(o.x - o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y + o.h/2);
+                ctx.lineTo(o.x - o.w/2, o.y + o.h/2);
+                ctx.closePath();
+
+                ctx.strokeStyle = "#3f3228";
+                
+                ctx.stroke();
+            
+                ctx.shadowColor = color;
+
+                ctx.fillStyle = color;
+                ctx.fill();
+                
+                o.x = x;
+                o.y = y;
+            }
+
+            //rectangle 2
+            function rect3(o){
+                var x = o.x;
+                var y = o.y;
+                o.x = o.x;
+                o.y = o.y;
+                ctx.beginPath();
+
+                // REMOVE ANY SHADOW
+                    ctx.shadowBlur = 0;
+                    ctx.shadowColor = "transparent";
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 0;
+
+                ctx.moveTo(o.x - o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y - o.h/2);
+                ctx.lineTo(o.x + o.w/2, o.y + o.h/2);
+                ctx.lineTo(o.x - o.w/2, o.y + o.h/2);
+                ctx.closePath();
+
+                ctx.strokeStyle = "#5a402f";
+                ctx.stroke();
+            
+                ctx.fillStyle = "#fcfee0";
+                ctx.fill();
+                
+                o.x = x;
+                o.y = y;
+            }
+
+    //RANDOM FUNCTIONS
+        //rand  
+            function rand(range){
+                var result = Math.random()*range;
+                return result
+            }
+        //randi 
+            function randi(range){
+                var r = Math.floor(Math.random()*range);//Math.floor rounds it down to nearest integer
+                return r
+            }
+        //randn 
+            function randn(range){
+                var r = Math.random()*range-range/2;
+                return r
+            }  
+           
+    //clear 
+        function clear(){
+            ctx.clearRect(0,0,w,h);
+            //if day mode
+            if(state.mode){
+                document.body.style.backgroundColor = "#f5f081"; // yellow (day)
+
+                const grd = ctx.createLinearGradient(0, 0, 0, h);
+                grd.addColorStop(0, "lightyellow"); 
+                grd.addColorStop(1, "skyblue");  
+
+                ctx.fillStyle = grd;
+                ctx.fillRect(0, 0, w, h);
+                
+                ctx.strokeStyle = "#3f3228";
+                ctx.lineWidth = 1;
+
+            }
+            //if night mode
+            else{
+                document.body.style.backgroundColor = "#504f99"; // yellow (day)
+
+                const grd = ctx.createLinearGradient(0, 0, 0, h);
+                grd.addColorStop(0, "#908ed6"); 
+                grd.addColorStop(1, "coral");  
+                //burlywood, coral, darkkhaki, darkslateblue, lightsalmon, palevioletred, saddlebrown, tomato
+                
+                ctx.fillStyle = grd;
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = "#3f3228";
+                ctx.lineWidth = 1;
+
+            }
+
+        }
+    //big text
+        function bigText(text, x, y){
+            ctx.beginPath();
+
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = "transparent";
+
+            ctx.font = "italic 40px elza-narrow, sans-serif"; // BIGGER SIZE
+            ctx.fillStyle = "#5a402f";
+
+            ctx.fillText(text, x, y);
+        }
+    
+    
+    
+    
+    //text
+        function text(text, x, y, size = 14, bold = false, italic = false){
+            ctx.beginPath(); 
+
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = "transparent";
+
+            let weight = bold ? "bold " : "";
+            let style = italic ? "italic " : "";
+
+            ctx.font = weight + style + size + "px elza-narrow, sans-serif";
+            ctx.fillStyle = "#5a402f";
+
+            ctx.fillText(text, x, y);
+        }
+    //reusable version
+            function drawScene(context){
+                const originalCtx = ctx;
+                ctx = context;
+
+                clear();
+
+                // shapes
+                for(var i=0; i<allShapes.length; i++){
+                    if(allShapes[i].type =="rect"){
+                        rect(allShapes[i]);
+                    }else if(allShapes[i].type == "circle"){
+                        circle(allShapes[i]);
+                    }else{
+                        triangle(allShapes[i]);
+                    }
+                }
+
+                // top bar
+                rect3(r3);
+                text("release (R)     pause (P)     clear (E)", 20, 31);
+
+                // 🔥 ADD THIS (you forgot this part)
+                if(state.mode){     
+                    rect2(r2, "#8acfeb");
+                    text("day", r2.x - 10, r2.y + 5); 
+                }else{
+                    rect2(r2, "#fb7d51");
+                    text("night", r2.x - 15, r2.y + 5);
+                }
+
+                // save button
+                rect2(r4, "#fcfee0");
+                text("save", r4.x - 15, r4.y + 5);
+
+                ctx = originalCtx;
+            }
+    //save function
+        function saveCanvas(){
+            const scale = 3; // 2 = good, 3 = sharper, 4 = very large
+
+            // create offscreen canvas
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+
+            tempCanvas.width = w * scale;
+            tempCanvas.height = h * scale;
+
+            // scale everything up
+            tempCtx.scale(scale, scale);
+
+            // redraw your scene onto the big canvas
+            drawScene(tempCtx);
+
+            // save
+            const link = document.createElement("a");
+            link.download = "fireworks.png";
+            link.href = tempCanvas.toDataURL("image/png");
+            link.click();
+        }
+    //hover
+        function isHovering(o){
+            return (
+                mouse.x > o.x - o.w/2 &&
+                mouse.x < o.x + o.w/2 &&
+                mouse.y > o.y - o.h/2 &&
+                mouse.y < o.y + o.h/2
+            );}
+    //set up canvas
+        function setUpCanvas(){
+            canvas = document.getElementById("canvas");
+            ctx = canvas.getContext("2d");
+
+            canvas.width = w;
+            canvas.height = h;
+            canvas.style.border = "0.5px solid #5a402f";
+        }
+
+    function updateFavicon() {
+    const favicon = document.getElementById("favicon");
+    const color = state.mode ? "#8acfeb" : "#fb7d51";
+
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="${color}" />
+        </svg>`;
+
+    favicon.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+console.log("Assignment 4");
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+    
+ 
+</body>
+</html>
